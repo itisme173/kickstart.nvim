@@ -91,7 +91,7 @@ vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
 -- Set to true if you have a Nerd Font installed and selected in the terminal
-vim.g.have_nerd_font = false
+vim.g.have_nerd_font = true
 
 -- [[ Setting options ]]
 -- See `:help vim.o`
@@ -102,7 +102,7 @@ vim.g.have_nerd_font = false
 vim.o.number = true
 -- You can also add relative line numbers, to help with jumping.
 --  Experiment for yourself to see if you like it!
--- vim.o.relativenumber = true
+vim.o.relativenumber = true
 
 -- Enable mouse mode, can be useful for resizing splits for example!
 vim.o.mouse = 'a'
@@ -140,6 +140,18 @@ vim.o.timeoutlen = 300
 -- Configure how new splits should be opened
 vim.o.splitright = true
 vim.o.splitbelow = true
+
+-- new section so I can do fold!!!!
+vim.opt.foldmethod = 'marker'
+vim.opt.foldmarker = '{{{,}}}'
+vim.opt.foldenable = true -- opens folds by default... probably not what I want
+vim.opt.foldlevel = 99 -- prevents everything from starting folded
+-- vim.opt.folderlevelstart = 99
+
+-- Associate keymaps to get my fold macros going
+vim.keymap.set('n', '<leader>fm', 'o-- {{{<CR>-- }}}<Esc>k', { desc = 'insert fold markers' })
+vim.keymap.set('n', '<leader>fo', 'o--{{{<Esc>', { desc = 'insert opening fold marker' })
+vim.keymap.set('n', '<leader>fc', 'o--}}}<Esc>', { desc = 'insert closing fold marker' })
 
 -- Sets how neovim will display certain whitespace characters in the editor.
 --  See `:help 'list'`
@@ -219,6 +231,8 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 
+require 'custom.autocmds' -- should collect autocmds lua file in /lua/custom
+
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
@@ -249,6 +263,25 @@ require('lazy').setup({
   -- NOTE: Plugins can be added with a link (or for a github repo: 'owner/repo' link).
   'NMAC427/guess-indent.nvim', -- Detect tabstop and shiftwidth automatically
 
+  -- R-nvim installation here. I have the filetype to auto-detect R, qmd and rmd files to turn on the R console and do the thing.
+  {
+    'R-nvim/R.nvim',
+    ft = { 'r', 'rmd', 'quarto', 'qmd' },
+    config = function()
+      require('r').setup {
+        auto_start = 'always',
+        objbr_auto_start = true,
+      }
+    end,
+  },
+  -- quarto nvim install; requires treesitter and otter.nvim
+  {
+    'quarto-dev/quarto-nvim',
+    dependencies = {
+      'jmbuhr/otter.nvim',
+      'nvim-treesitter/nvim-treesitter',
+    },
+  },
   -- NOTE: Plugins can also be added by using a table,
   -- with the first argument being the link and the following
   -- keys can be used to configure plugin behavior/loading/etc.
@@ -973,12 +1006,12 @@ require('lazy').setup({
   --  Here are some example plugins that I've included in the Kickstart repository.
   --  Uncomment any of the lines below to enable them (you will need to restart nvim).
   --
-  -- require 'kickstart.plugins.debug',
-  -- require 'kickstart.plugins.indent_line',
-  -- require 'kickstart.plugins.lint',
-  -- require 'kickstart.plugins.autopairs',
-  -- require 'kickstart.plugins.neo-tree',
-  -- require 'kickstart.plugins.gitsigns', -- adds gitsigns recommend keymaps
+  require 'kickstart.plugins.debug',
+  require 'kickstart.plugins.indent_line',
+  require 'kickstart.plugins.lint',
+  require 'kickstart.plugins.autopairs',
+  require 'kickstart.plugins.neo-tree',
+  require 'kickstart.plugins.gitsigns', -- adds gitsigns recommend keymaps
 
   -- NOTE: The import below can automatically add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
   --    This is the easiest way to modularize your config.
